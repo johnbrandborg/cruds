@@ -54,7 +54,7 @@ def test_ModelFactory_descriptor_set(interface):
 
     interface.test = "check"
     assert dir(interface.test) == snapshot_attributes
-    assert interface.test.echo("foo") == "bar"  # ty: ignore[unresolved-attribute]
+    assert interface.test.echo("foo") == "bar"  # ty: ignore[missing-attribute]
 
 
 def test_ModelFactory_descriptor_setup(interface):

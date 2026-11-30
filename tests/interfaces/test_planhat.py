@@ -13,7 +13,7 @@ import pytest
 import urllib3
 
 from cruds import Client
-from cruds.interfaces.planhat import Planhat  # ty: ignore[unresolved-import]
+from cruds.interfaces.planhat import Planhat  # ty: ignore[missing-module-member]
 from cruds.interfaces.planhat.logic import (
     _get_all_data,
     _sum_bulk_upsert_responses,

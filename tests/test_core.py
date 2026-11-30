@@ -76,7 +76,7 @@ def crud_api():
     """
     api = cruds.Client(host="https://localhost", retries=0)
     mock_resp = urllib3.HTTPResponse(body=b'{"name": "test"}')
-    api.manager.request = mock.Mock(return_value=mock_resp)  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(return_value=mock_resp)
     api._process_resp = lambda method, resp: resp  # ty: ignore[invalid-assignment]
     return api
 
@@ -165,7 +165,7 @@ def test_Client_download_uses_content_disposition_filename(tmp_path):
         content_type="application/pdf",
         content_disposition='attachment; filename="invoice.pdf"',
     )
-    api.manager.request = mock.Mock(return_value=response)  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(return_value=response)
 
     result = api.download(
         "invoice/1",
@@ -188,7 +188,7 @@ def test_Client_download_defaults_to_current_directory(tmp_path, monkeypatch):
     """Use the current working directory when no download path is supplied."""
     monkeypatch.chdir(tmp_path)
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(request_url="https://localhost/files/data.csv")
     )
 
@@ -201,7 +201,7 @@ def test_Client_download_defaults_to_current_directory(tmp_path, monkeypatch):
 def test_Client_download_prefers_extended_filename_and_sanitizes_path(tmp_path):
     """Prefer RFC 6266 filename* and remove advisory path components."""
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(
             content_disposition=(
                 "attachment; filename=legacy.pdf; "
@@ -218,7 +218,7 @@ def test_Client_download_prefers_extended_filename_and_sanitizes_path(tmp_path):
 def test_Client_download_writes_json_without_deserializing(tmp_path):
     """Stream JSON to disk without applying the Client serialization setting."""
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(
             body=b'{"results": [{"id": 1}]}',
             content_type="application/json",
@@ -235,7 +235,7 @@ def test_Client_download_writes_json_without_deserializing(tmp_path):
 def test_Client_download_uses_explicit_filename_as_final_fallback(tmp_path):
     """Allow a caller-supplied name when headers and URL provide none."""
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(request_url="https://localhost/files/")
     )
 
@@ -247,7 +247,7 @@ def test_Client_download_uses_explicit_filename_as_final_fallback(tmp_path):
 def test_Client_download_requires_usable_filename(tmp_path):
     """Do not invent a filename when the response does not supply one."""
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(request_url="https://localhost/files/")
     )
 
@@ -260,7 +260,7 @@ def test_Client_download_does_not_overwrite_existing_file(tmp_path):
     existing = tmp_path / "invoice.pdf"
     existing.write_bytes(b"original")
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(
             content_disposition='attachment; filename="invoice.pdf"'
         )
@@ -279,7 +279,7 @@ def test_Client_download_removes_partial_file_after_stream_failure(tmp_path):
         content_disposition='attachment; filename="invoice.pdf"'
     )
     response.stream = mock.Mock(side_effect=RuntimeError("connection lost"))
-    api.manager.request = mock.Mock(return_value=response)  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(return_value=response)
 
     with pytest.raises(RuntimeError, match="connection lost"):
         api.download("files/download", path=tmp_path)
@@ -290,7 +290,7 @@ def test_Client_download_removes_partial_file_after_stream_failure(tmp_path):
 def test_Client_download_applies_normal_status_handling(tmp_path):
     """Raise configured HTTP errors before attempting to write a download."""
     api = cruds.Client(host="https://localhost", retries=0)
-    api.manager.request = mock.Mock(  # ty: ignore[invalid-assignment]
+    api.manager.request = mock.Mock(
         return_value=download_response(
             body=b'{"detail": "Not found"}',
             content_type="application/json",
