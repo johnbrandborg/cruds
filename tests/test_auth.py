@@ -645,7 +645,7 @@ def test_OAuth2_access_token_400_error():
         scope="api",
     )
     mock_resp = HTTPResponse(b'{"error_description": "Bad Request"}', status=400)
-    mock_resp.json = lambda: {"error_description": "Bad Request"}  # ty: ignore[invalid-assignment]
+    mock_resp.json = lambda: {"error_description": "Bad Request"}
     with mock.patch.object(auth._http, "request", return_value=mock_resp):
         with pytest.raises(OAuthAccessTokenError):
             auth.access_token()
@@ -662,7 +662,7 @@ def test_OAuth2_access_token_non_2xx_error():
         scope="api",
     )
     mock_resp = HTTPResponse(b"Internal Error", status=500)
-    mock_resp.json = lambda: {}  # ty: ignore[invalid-assignment]
+    mock_resp.json = lambda: {}
     with mock.patch.object(auth._http, "request", return_value=mock_resp):
         with pytest.raises(urllib3.exceptions.HTTPError):
             auth.access_token()
@@ -882,7 +882,7 @@ def test_OAuth2_exchange_code_for_token_400_error():
     mock_resp = HTTPResponse(
         b'{"error_description": "Invalid authorization code"}', status=400
     )
-    mock_resp.json = lambda: {"error_description": "Invalid authorization code"}  # ty: ignore[invalid-assignment]
+    mock_resp.json = lambda: {"error_description": "Invalid authorization code"}
     with mock.patch.object(auth._http, "request", return_value=mock_resp):
         with pytest.raises(OAuthAccessTokenError, match="Invalid authorization code"):
             auth.exchange_code_for_token(authorization_code, pending_state)

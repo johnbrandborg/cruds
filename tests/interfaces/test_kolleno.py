@@ -4,7 +4,7 @@ from unittest.mock import Mock, call
 import pytest
 
 from cruds import Client
-from cruds.interfaces.kolleno import Kolleno  # ty: ignore[unresolved-import]
+from cruds.interfaces.kolleno import Kolleno  # ty: ignore[missing-module-member]
 
 
 DOMAIN_NAME = "https://api.example.test/v1/"
