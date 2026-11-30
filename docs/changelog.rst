@@ -1,6 +1,14 @@
 Changelog
 =========
 
+Release 1.9.2 (November 30, 2026)
+---------------------------------
+
+Maintenance:
+ - Update runtime and development dependencies.
+ - Update and harden GitHub Actions workflows.
+ - Migrate type-checker suppressions for the latest ``ty`` release.
+
 Release 1.9.1 (October 26, 2026)
 --------------------------------
 
