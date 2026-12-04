@@ -64,7 +64,8 @@ jobs:
             -Dsonar.test.exclusions=tests/**
             -Dsonar.tests=tests/
 
-  security:
+  uv-audit:
+    name: uv dependency audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,7 +80,7 @@ jobs:
           uv audit --locked --preview-features audit-command
 
   snyk:
-    name: Snyk security scan
+    name: Snyk Code and dependency scan
     # GitHub withholds Actions secrets from fork PRs and Dependabot runs.
     if: >-
       github.actor != 'dependabot[bot]' &&
