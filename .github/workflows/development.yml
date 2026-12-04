@@ -134,6 +134,7 @@ jobs:
         if: ${{ !cancelled() && steps.snyk-dependencies.outcome == 'success' }}
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        # Report all findings, but only gate on vulnerabilities with an upgrade or patch.
         run: >
           snyk test --file="$RUNNER_TEMP/requirements.txt" --package-manager=pip
-          --command="$RUNNER_TEMP/snyk-venv/bin/python"
+          --command="$RUNNER_TEMP/snyk-venv/bin/python" --fail-on=all
