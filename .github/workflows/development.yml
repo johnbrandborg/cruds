@@ -64,7 +64,8 @@ jobs:
             -Dsonar.test.exclusions=tests/**
             -Dsonar.tests=tests/
 
-  security:
+  uv-audit:
+    name: uv dependency audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,3 +78,64 @@ jobs:
       - name: Audit dependencies
         run: >
           uv audit --locked --preview-features audit-command
+
+  snyk:
+    name: Snyk Code and dependency scan
+    # GitHub withholds Actions secrets from fork PRs and Dependabot runs.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SNYK_CFG_ORG: ${{ vars.SNYK_ORG }}
+    steps:
+      - name: Check Snyk credentials
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [[ -z "$SNYK_TOKEN" ]]; then
+            echo "::error::Set the SNYK_TOKEN repository Actions secret to enable Snyk scans."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.5"
+          python-version: "3.11"
+
+      - name: Install Snyk CLI
+        id: snyk-cli
+        uses: snyk/actions/setup@11b673cfb4b0dc0d860a1323caa199d54950dcce
+        with:
+          snyk-version: v1.1309.0
+
+      - name: Prepare locked runtime dependencies
+        id: snyk-dependencies
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/snyk-venv
+        run: |
+          uv export --locked --format requirements-txt --no-default-groups \
+            --no-emit-project --no-hashes --output-file "$RUNNER_TEMP/requirements.txt"
+          uv sync --locked --no-default-groups --no-install-project --python 3.11
+
+      - name: Scan source code with Snyk Code
+        if: ${{ !cancelled() && steps.snyk-cli.outcome == 'success' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk code test src/
+
+      - name: Scan runtime dependencies with Snyk Open Source
+        if: ${{ !cancelled() && steps.snyk-dependencies.outcome == 'success' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        # Report all findings, but only gate on vulnerabilities with an upgrade or patch.
+        run: >
+          snyk test --file="$RUNNER_TEMP/requirements.txt" --package-manager=pip
+          --command="$RUNNER_TEMP/snyk-venv/bin/python" --fail-on=all
