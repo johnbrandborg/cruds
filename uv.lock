@@ -431,7 +431,7 @@ requires-dist = [
     { name = "certifi", specifier = ">=2026.10.19" },
     { name = "furo", marker = "extra == 'rtd'" },
     { name = "jsonschema", specifier = ">=4.21.1,<5.0.0" },
-    { name = "pyyaml", specifier = ">=6.0.1,<7.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.5,<7.0.0" },
     { name = "sphinx", marker = "extra == 'rtd'" },
     { name = "sphinx-copybutton", marker = "extra == 'rtd'" },
     { name = "sphinx-design", marker = "extra == 'rtd'" },
