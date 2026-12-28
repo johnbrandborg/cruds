@@ -1,6 +1,16 @@
 Changelog
 =========
 
+Release 1.9.3 (December 28, 2026)
+---------------------------------
+
+Security fixes:
+ - Require PyYAML 6.0.5 or newer to address ``CVE-2026-142207``.
+
+Maintenance:
+ - Update development dependencies and GitHub Actions.
+ - Add Snyk security scanning to CI.
+
 Release 1.9.2 (November 30, 2026)
 ---------------------------------
 
